@@ -3,8 +3,11 @@ import Image from 'next/image';
 import { textContent } from '../lib/content';
 import styles from '../styles/Home.module.css';
 import Link from 'next/link';
+import { useState } from 'react';
+
 
 export default function Subpage({ subpage }) {
+    const [menuOpen, setMenuOpen] = useState(false);
     return (
         <div>
             <Head>
@@ -14,14 +17,24 @@ export default function Subpage({ subpage }) {
             <header>
                 <nav>
                     <div className="logo">{textContent.logo}</div>
-                    <ul className="nav-links">
-                        <li><a href="/">{textContent.navLinks.home}</a></li>
-                        <li><a href="/#activities">{textContent.navLinks.activities}</a></li>
-                        <li><a href="/#membership">{textContent.navLinks.membership}</a></li>
-                        <li><a href="/#contact">{textContent.navLinks.contact}</a></li>
+                    <button
+                        className="menu-toggle"
+                        aria-label="Valikko"
+                        aria-expanded={menuOpen}
+                        onClick={() => setMenuOpen(!menuOpen)}
+                    >
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </button>
+                    <ul className={`nav-links ${menuOpen ? 'active' : ''}`}>
+                        <li><a href="/" onClick={() => setMenuOpen(false)}>{textContent.navLinks.home}</a></li>
+                        <li><a href="/#activities" onClick={() => setMenuOpen(false)}>{textContent.navLinks.activities}</a></li>
+                        <li><a href="/#membership" onClick={() => setMenuOpen(false)}>{textContent.navLinks.membership}</a></li>
+                        <li><a href="/#contact" onClick={() => setMenuOpen(false)}>{textContent.navLinks.contact}</a></li>
                         {Object.keys(textContent.subpages).map(subpageKey => (
                             <li key={subpageKey}>
-                                <Link href={`/${subpageKey}`}>
+                                <Link href={`/${subpageKey}`} onClick={() => setMenuOpen(false)}>
                                     {textContent.subpages[subpageKey].heading}
                                 </Link>
                             </li>
@@ -72,10 +85,10 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({ params }) {
     const subpage = textContent.subpages[params.subpageKey];
-    
+
     return {
         props: {
             subpage
         }
     };
-} 
+}
